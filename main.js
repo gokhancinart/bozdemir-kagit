@@ -2,6 +2,8 @@ const menu=document.querySelector('.menu-toggle');
 const nav=document.querySelector('.nav');
 if(menu&&nav){
   const header=menu.closest('.site-header');
+  const navBrand=header?.querySelector('.brand')?.cloneNode(true);
+  if(navBrand){navBrand.classList.add('nav-brand');nav.prepend(navBrand)}
   const backdrop=document.createElement('button');
   backdrop.className='mobile-menu-backdrop';
   backdrop.type='button';
