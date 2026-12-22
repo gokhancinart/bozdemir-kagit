@@ -1,6 +1,26 @@
 const menu=document.querySelector('.menu-toggle');
 const nav=document.querySelector('.nav');
-if(menu&&nav)menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç')});
+if(menu&&nav){
+  const header=menu.closest('.site-header');
+  const backdrop=document.createElement('button');
+  backdrop.className='mobile-menu-backdrop';
+  backdrop.type='button';
+  backdrop.setAttribute('aria-label','Menüyü kapat');
+  header?.insertAdjacentElement('afterend',backdrop);
+  const setMenuOpen=open=>{
+    nav.classList.toggle('open',open);
+    header?.classList.toggle('menu-open',open);
+    document.body.classList.toggle('menu-open',open);
+    menu.setAttribute('aria-expanded',String(open));
+    menu.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç');
+    menu.innerHTML=open?'×':'☰';
+  };
+  menu.addEventListener('click',()=>setMenuOpen(!nav.classList.contains('open')));
+  backdrop.addEventListener('click',()=>setMenuOpen(false));
+  nav.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>setMenuOpen(false)));
+  document.addEventListener('keydown',event=>{if(event.key==='Escape'&&nav.classList.contains('open')){setMenuOpen(false);menu.focus()}});
+  window.addEventListener('resize',()=>{if(window.innerWidth>760&&nav.classList.contains('open'))setMenuOpen(false)});
+}
 
 const quoteForm=document.querySelector('#teklif');
 const formResult=document.querySelector('#form-result');
@@ -40,9 +60,48 @@ if(quoteForm&&formResult){
   formResult.addEventListener('click',event=>{if(event.target===formResult)formResult.close()});
 }
 
+const heroVisual=document.querySelector('.hero-visual');
 const heroSlides=[...document.querySelectorAll('.hero-product img')];
 const heroDots=[...document.querySelectorAll('.hero-pagination button')];
-if(heroSlides.length>1){let activeHeroSlide=heroSlides.findIndex(slide=>slide.classList.contains('is-active'));if(activeHeroSlide<0)activeHeroSlide=0;const showHeroSlide=index=>{heroSlides[activeHeroSlide].classList.remove('is-active');heroDots[activeHeroSlide]?.classList.remove('is-active');heroDots[activeHeroSlide]?.setAttribute('aria-current','false');activeHeroSlide=(index+heroSlides.length)%heroSlides.length;heroSlides[activeHeroSlide].classList.add('is-active');heroDots[activeHeroSlide]?.classList.add('is-active');heroDots[activeHeroSlide]?.setAttribute('aria-current','true')};let heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000);heroDots.forEach((dot,index)=>dot.addEventListener('click',()=>{showHeroSlide(index);window.clearInterval(heroTimer);heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000)}))}
+if(heroVisual&&heroSlides.length>1){
+  let activeHeroSlide=heroSlides.findIndex(slide=>slide.classList.contains('is-active'));
+  if(activeHeroSlide<0)activeHeroSlide=0;
+  const showHeroSlide=index=>{
+    heroSlides[activeHeroSlide].classList.remove('is-active');
+    heroDots[activeHeroSlide]?.classList.remove('is-active');
+    heroDots[activeHeroSlide]?.setAttribute('aria-current','false');
+    activeHeroSlide=(index+heroSlides.length)%heroSlides.length;
+    heroSlides[activeHeroSlide].classList.add('is-active');
+    heroDots[activeHeroSlide]?.classList.add('is-active');
+    heroDots[activeHeroSlide]?.setAttribute('aria-current','true');
+  };
+  let heroTimer;
+  const restartHeroTimer=()=>{window.clearInterval(heroTimer);heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000)};
+  let pointerStart=null;
+  heroVisual.addEventListener('pointerdown',event=>{
+    if(event.target.closest('.hero-pagination'))return;
+    pointerStart={x:event.clientX,y:event.clientY,id:event.pointerId};
+    heroVisual.classList.add('is-dragging');
+    heroVisual.setPointerCapture?.(event.pointerId);
+  });
+  heroVisual.addEventListener('pointerup',event=>{
+    if(!pointerStart)return;
+    const dx=event.clientX-pointerStart.x;
+    const dy=event.clientY-pointerStart.y;
+    if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.15)showHeroSlide(activeHeroSlide+(dx<0?1:-1));
+    pointerStart=null;
+    heroVisual.classList.remove('is-dragging');
+    restartHeroTimer();
+  });
+  heroVisual.addEventListener('pointercancel',()=>{pointerStart=null;heroVisual.classList.remove('is-dragging')});
+  heroVisual.addEventListener('keydown',event=>{
+    if(event.key==='ArrowRight'||event.key==='ArrowLeft'){
+      event.preventDefault();showHeroSlide(activeHeroSlide+(event.key==='ArrowRight'?1:-1));restartHeroTimer();
+    }
+  });
+  heroDots.forEach((dot,index)=>dot.addEventListener('click',()=>{showHeroSlide(index);restartHeroTimer()}));
+  restartHeroTimer();
+}
 
 const rootAsset=location.pathname.includes('/urunler/')?'../assets/products/':'assets/products/';
 const image=name=>`${rootAsset}${name}.webp`;
