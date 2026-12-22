@@ -10,7 +10,7 @@ if(quoteForm&&formResult){
     if(!quoteForm.reportValidity())return;
     const submitButton=quoteForm.querySelector('button[type="submit"]');
     const buttonHtml=submitButton?.innerHTML;
-    if(submitButton){submitButton.disabled=true;submitButton.textContent='Gönderiliyor…'}
+    if(submitButton)submitButton.disabled=true;
     try{
       const response=await fetch('https://formsubmit.co/ajax/gkn.cinar@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(quoteForm).entries()))});
       const result=await response.json();
