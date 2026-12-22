@@ -13,6 +13,7 @@ if(menu&&nav){
     document.body.classList.toggle('menu-open',open);
     menu.setAttribute('aria-expanded',String(open));
     menu.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç');
+    menu.innerHTML=open?'×':'☰';
   };
   menu.addEventListener('click',()=>setMenuOpen(!nav.classList.contains('open')));
   backdrop.addEventListener('click',()=>setMenuOpen(false));
