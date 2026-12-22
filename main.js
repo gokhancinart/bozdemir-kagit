@@ -2,9 +2,6 @@ const menu=document.querySelector('.menu-toggle');
 const nav=document.querySelector('.nav');
 if(menu&&nav)menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç')});
 
-const form=document.querySelector('[data-contact-form]');
-if(form)form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form);const subject=encodeURIComponent('Bozdemir web sitesi teklif talebi');const body=encodeURIComponent(`Ad Soyad: ${d.get('name')}\nFirma: ${d.get('company')}\nE-posta: ${d.get('email')}\nTelefon: ${d.get('phone')}\nÜrün: ${d.get('product')}\n\n${d.get('message')}`);window.location.href=`mailto:info@bozdemirkagit.com?subject=${subject}&body=${body}`});
-
 const heroSlides=[...document.querySelectorAll('.hero-product img')];
 const heroDots=[...document.querySelectorAll('.hero-pagination button')];
 if(heroSlides.length>1){let activeHeroSlide=heroSlides.findIndex(slide=>slide.classList.contains('is-active'));if(activeHeroSlide<0)activeHeroSlide=0;const showHeroSlide=index=>{heroSlides[activeHeroSlide].classList.remove('is-active');heroDots[activeHeroSlide]?.classList.remove('is-active');heroDots[activeHeroSlide]?.setAttribute('aria-current','false');activeHeroSlide=(index+heroSlides.length)%heroSlides.length;heroSlides[activeHeroSlide].classList.add('is-active');heroDots[activeHeroSlide]?.classList.add('is-active');heroDots[activeHeroSlide]?.setAttribute('aria-current','true')};let heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000);heroDots.forEach((dot,index)=>dot.addEventListener('click',()=>{showHeroSlide(index);window.clearInterval(heroTimer);heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000)}))}
