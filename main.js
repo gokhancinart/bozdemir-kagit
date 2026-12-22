@@ -12,8 +12,14 @@ if(quoteForm&&formResult){
     const buttonHtml=submitButton?.innerHTML;
     if(submitButton)submitButton.disabled=true;
     try{
-      const response=await fetch('https://formsubmit.co/ajax/gkn.cinar@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(quoteForm).entries()))});
-      const result=await response.json();
+      const payload=Object.fromEntries(new FormData(quoteForm).entries());
+      let response=await fetch('/api/quote',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+      let result=await response.json();
+      // Keep the existing delivery route active until Resend is configured in Vercel.
+      if(response.status===503&&result.code==='email_not_configured'){
+        response=await fetch('https://formsubmit.co/ajax/gkn.cinar@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)});
+        result=await response.json();
+      }
       if(!response.ok||!(result.success===true||result.success==='true'))throw new Error(result.message||'Form gönderilemedi.');
       quoteForm.reset();
       formResult.dataset.state='success';
