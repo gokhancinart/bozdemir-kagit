@@ -2,6 +2,38 @@ const menu=document.querySelector('.menu-toggle');
 const nav=document.querySelector('.nav');
 if(menu&&nav)menu.addEventListener('click',()=>{const open=nav.classList.toggle('open');menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Menüyü kapat':'Menüyü aç')});
 
+const quoteForm=document.querySelector('#teklif');
+const formResult=document.querySelector('#form-result');
+if(quoteForm&&formResult){
+  quoteForm.addEventListener('submit',async event=>{
+    event.preventDefault();
+    if(!quoteForm.reportValidity())return;
+    const submitButton=quoteForm.querySelector('button[type="submit"]');
+    const buttonHtml=submitButton?.innerHTML;
+    if(submitButton){submitButton.disabled=true;submitButton.textContent='Gönderiliyor…'}
+    try{
+      const response=await fetch('https://formsubmit.co/ajax/gkn.cinar@gmail.com',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(quoteForm).entries()))});
+      const result=await response.json();
+      if(!response.ok||!(result.success===true||result.success==='true'))throw new Error(result.message||'Form gönderilemedi.');
+      quoteForm.reset();
+      formResult.dataset.state='success';
+      formResult.querySelector('.form-result-icon').textContent='✓';
+      formResult.querySelector('[data-result-title]').textContent='Talebiniz gönderildi';
+      formResult.querySelector('[data-result-message]').textContent='İlginiz için teşekkür ederiz. En kısa sürede sizinle iletişime geçeceğiz.';
+    }catch(error){
+      formResult.dataset.state='error';
+      formResult.querySelector('.form-result-icon').textContent='!';
+      formResult.querySelector('[data-result-title]').textContent='Gönderim tamamlanamadı';
+      formResult.querySelector('[data-result-message]').textContent='Bağlantıda bir sorun oluştu. Lütfen tekrar deneyin veya info@bozdemirkagit.com adresine e-posta gönderin.';
+    }finally{
+      if(submitButton){submitButton.disabled=false;submitButton.innerHTML=buttonHtml}
+      formResult.showModal();
+    }
+  });
+  formResult.querySelectorAll('[data-result-close]').forEach(button=>button.addEventListener('click',()=>formResult.close()));
+  formResult.addEventListener('click',event=>{if(event.target===formResult)formResult.close()});
+}
+
 const heroSlides=[...document.querySelectorAll('.hero-product img')];
 const heroDots=[...document.querySelectorAll('.hero-pagination button')];
 if(heroSlides.length>1){let activeHeroSlide=heroSlides.findIndex(slide=>slide.classList.contains('is-active'));if(activeHeroSlide<0)activeHeroSlide=0;const showHeroSlide=index=>{heroSlides[activeHeroSlide].classList.remove('is-active');heroDots[activeHeroSlide]?.classList.remove('is-active');heroDots[activeHeroSlide]?.setAttribute('aria-current','false');activeHeroSlide=(index+heroSlides.length)%heroSlides.length;heroSlides[activeHeroSlide].classList.add('is-active');heroDots[activeHeroSlide]?.classList.add('is-active');heroDots[activeHeroSlide]?.setAttribute('aria-current','true')};let heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000);heroDots.forEach((dot,index)=>dot.addEventListener('click',()=>{showHeroSlide(index);window.clearInterval(heroTimer);heroTimer=window.setInterval(()=>showHeroSlide(activeHeroSlide+1),4000)}))}
