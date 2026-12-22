@@ -247,7 +247,7 @@
   .nav.open{display:flex;transform:translateX(0);visibility:visible}
   .site-header.menu-open>.brand{visibility:hidden}
   .nav>a.nav-brand{position:absolute;top:15px;left:6vw;min-height:42px;padding:0;border:0;display:flex;align-items:center;z-index:1}
-  .nav-brand img{width:36px;height:36px;object-fit:cover;border-radius:50%}
+  .nav-brand img{width:136px;height:auto;max-height:40px;object-fit:contain;border-radius:0}
   .nav>a:not(.nav-cta){min-height:58px;display:flex;align-items:center;border-bottom:1px solid var(--line);color:var(--ink);font-size:16px}
   .nav>a.active{color:var(--rust)}
   .nav>a.nav-brand{min-height:42px;border:0}
